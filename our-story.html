@@ -303,6 +303,14 @@
   // visibility — same dissolve the front page uses between pinned scenes.
   var stages = chapters.map(function (ch) { return ch.querySelector('.water-stage'); });
   var fades = chapters.map(function () { return { cur: -1, target: 0 }; });
+  // Stages that are position:relative (mobile Q&A chapters, story-quiet)
+  // are normal in-flow content — they must stay fully visible, not fade.
+  var stageFixed = [];
+  function measureStages(){
+    stageFixed = stages.map(function (st) { return !!st && getComputedStyle(st).position !== 'relative'; });
+  }
+  measureStages();
+  window.addEventListener('resize', measureStages);
   function visFrac(el) {
     var r = el.getBoundingClientRect(), h = vh();
     return clamp((Math.min(r.bottom, h) - Math.max(r.top, 0)) / h);
@@ -317,7 +325,10 @@
       var s = clamp(-r.top / Math.max(1, r.height - h));
       ch.style.setProperty('--journey', '0');
       var st = stages[i], fd = fades[i];
-      if (st) {
+      if (st && !stageFixed[i]) {
+        if (st.__op !== '1') { st.__op = '1'; st.style.opacity = '1'; }
+        if (st.__hid) { st.__hid = false; st.style.visibility = 'visible'; }
+      } else if (st) {
         fd.target = ss(0, 0.9, visFrac(ch));
         var prev = fd.cur < 0 ? fd.target : fd.cur;
         var o = prev + (fd.target - prev) * 0.16;
