@@ -334,6 +334,10 @@ document.addEventListener('DOMContentLoaded',function(){
     panel.classList.toggle('open',open);
     trig.setAttribute('aria-expanded',open?'true':'false');
     document.documentElement.style.overflow=open?'hidden':'';
+    if(!open)panel.querySelectorAll('.mmm-sub').forEach(function(s){s.classList.add('mmm-collapsed');});
+    panel.querySelectorAll('.mmm-caret').forEach(function(c){c.classList.remove('open');});
+    var er=panel.querySelector('.mmm-elrow .mmm-link');
+    if(er)er.setAttribute('aria-expanded','false');
   }
   trig.addEventListener('click',function(){setOpen(!panel.classList.contains('open'));});
   panel.addEventListener('click',function(e){if(e.target.closest('a'))setOpen(false);});
