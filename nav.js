@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
   var mega=document.getElementById('meridyan-mega');
   if(!mega)return;
-  var video=mega.querySelector('video');
+  var video=mega.querySelector('#mega-img')||mega.querySelector('video');
   var caption=document.getElementById('mega-caption');
   var eyebrow=document.getElementById('mega-eyebrow');
   var desc=document.getElementById('mega-desc');
@@ -43,11 +43,12 @@ document.addEventListener('DOMContentLoaded',function(){
   var userPaused=false;
 
   function setVideo(key){
-    if(!key)return;
-    var src='assets/user/'+key+'.mp4';
-    if(video.getAttribute('src')!==src){video.setAttribute('src',src);video.load();}
+    if(!key||!video)return;
+    var isImg=video.tagName==='IMG';
+    var src=(isImg?'assets/blue-zone/':'assets/user/')+key+(isImg?'.jpg':'.mp4');
+    if(video.getAttribute('src')!==src){video.setAttribute('src',src);if(video.load)try{video.load()}catch(e){}}
     if(caption&&TAGLINES[key])caption.textContent=TAGLINES[key];
-    if(!reduced&&!userPaused)video.play().catch(function(){});
+    if(!isImg&&!reduced&&!userPaused)video.play().catch(function(){});
   }
   function open(menu){
     var m=MENUS[menu]||MENUS.workshops;
@@ -57,7 +58,7 @@ document.addEventListener('DOMContentLoaded',function(){
     mega.removeAttribute('hidden');
     setVideo('wildamore');
   }
-  function close(){mega.setAttribute('hidden','');mega.hidden=true;video.pause();}
+  function close(){mega.setAttribute('hidden','');mega.hidden=true;if(video&&video.pause)video.pause();}
   var hideTimer=null;
   function scheduleClose(){clearTimeout(hideTimer);hideTimer=setTimeout(close,220);}
   function cancelClose(){clearTimeout(hideTimer);}
@@ -75,7 +76,7 @@ document.addEventListener('DOMContentLoaded',function(){
     a.addEventListener('focus',function(){setVideo(a.dataset.e);});
   });
 
-  if(toggle){
+  if(toggle&&video&&video.pause){
     toggle.addEventListener('click',function(){
       if(video.paused){userPaused=false;video.play().catch(function(){});toggle.innerHTML=PAUSE;toggle.setAttribute('aria-label','Pause menu video');}
       else{userPaused=true;video.pause();toggle.innerHTML=PLAY;toggle.setAttribute('aria-label','Play menu video');}

@@ -28,9 +28,9 @@ html,body{margin:0;padding:0;background:transparent!important}
 </style><meta name="robots" content="noindex,nofollow"></head><body style="margin:0"><section class="morpho-mega" id="meridyan-mega" aria-label="The Eight Elements" hidden>
 <div class="morpho-mega-body">
 <figure class="morpho-mega-film" data-playback="poster">
-<video muted loop playsinline preload="none" aria-hidden="true"></video>
+<img id="mega-img" src="assets/blue-zone/wildamore.jpg" alt="" aria-hidden="true">
 <figcaption><span>THE MERIDYAN</span><em id="mega-caption">Where Curiosity Grows Wild</em></figcaption>
-<button type="button" id="mega-video-toggle" aria-label="Pause menu video"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg></button>
+
 </figure>
 <div class="morpho-mega-links">
 <p class="morpho-mega-eyebrow" id="mega-eyebrow">CREATE WITH YOUR COMMUNITY</p>
@@ -48,7 +48,7 @@ html,body{margin:0;padding:0;background:transparent!important}
 var mega=document.getElementById('meridyan-mega');
 if(!mega)return;
 mega.hidden=false;mega.removeAttribute('hidden');
-var video=mega.querySelector('video');
+var video=mega.querySelector('#mega-img')||mega.querySelector('video');
 var caption=document.getElementById('mega-caption');
 var eyebrow=document.getElementById('mega-eyebrow');
 var desc=document.getElementById('mega-desc');
@@ -62,18 +62,19 @@ var PLAY='<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox
 var PAUSE='<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>';
 var userPaused=false;
 function setVideo(key){
-if(!key)return;
-var src='assets/user/'+key+'.mp4';
-if(video.getAttribute('src')!==src){video.setAttribute('src',src);video.load();}
+if(!key||!video)return;
+var isImg=video.tagName==='IMG';
+var src=(isImg?'assets/blue-zone/':'assets/user/')+key+(isImg?'.jpg':'.mp4');
+if(video.getAttribute('src')!==src){video.setAttribute('src',src);if(video.load)try{video.load()}catch(e){}}
 if(caption&&TAGLINES[key])caption.textContent=TAGLINES[key];
-video.play().catch(function(){});
+if(!isImg)video.play().catch(function(){});
 }
 setVideo('wildamore');
 mega.querySelectorAll('.morpho-mega-links a[data-e]').forEach(function(a){
   a.addEventListener('mouseenter',function(){setVideo(a.dataset.e);});
   a.addEventListener('focus',function(){setVideo(a.dataset.e);});
 });
-if(toggle){
+if(toggle&&video&&video.pause){
   toggle.addEventListener('click',function(){
     if(video.paused){userPaused=false;video.play().catch(function(){});toggle.innerHTML=PAUSE;toggle.setAttribute('aria-label','Pause menu video');}
     else{userPaused=true;video.pause();toggle.innerHTML=PLAY;toggle.setAttribute('aria-label','Play menu video');}
