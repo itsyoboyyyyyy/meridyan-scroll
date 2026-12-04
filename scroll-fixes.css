@@ -788,6 +788,10 @@ html.has-announce .morpho-header{top:var(--ann-h)}
 }
 
 /* Section videos replaced with still frames — same box + opacity behavior as clips */
+/* The crossfade transition lives on the shot wrapper: --film-opacity is the
+   single scroll-driven opacity, so the fade tracks scroll with one smooth
+   trailing instead of two multiplied opacity layers. */
+.blue-life-shot { transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
 .blue-life-shot > img { display: block; opacity: 0; }
 .blue-life-shot > img {
   position: absolute; inset: 0; width: 100%; height: 100%;

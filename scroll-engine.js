@@ -292,13 +292,17 @@
         setOp(shot.video, op.toFixed(3));
         manageVideo(shot.video, op > 0.1);
       }
-      if (shot.img) setOp(shot.img, op.toFixed(3));
+      // Still frames: the shot wrapper's --film-opacity already drives the
+      // crossfade (with the CSS transition on .blue-life-shot). Pinning the
+      // img at opacity 1 avoids multiplying two scroll-driven opacities,
+      // which dimmed both scenes mid-fade and made the fade trail the scroll.
+      if (shot.img) setOp(shot.img, '1');
       var copy = shot.copy;
       if (copy) {
         var lc = op * ss(0.05, 0.35, local) * (i === n - 1 ? 1 : (1 - ss(0.85, 1, local)));
         if (i === 0) lc = Math.max(lc, enterVis * (1 - ss(0, 0.12, p)) * 0.95);
         setVar(copy, '--life-copy', lc.toFixed(4));
-        setVar(copy, '--life-rise', ((1 - ss(0.05, 0.4, local)) * 14).toFixed(2) + 'px');
+        setVar(copy, '--life-rise', '0px');
         setRead(shot.read, ss(0.15, 0.75, local));
         setAttr(copy, 'aria-hidden', String(lc < 0.5));
         if (lc < 0.05) copy.setAttribute('inert', ''); else copy.removeAttribute('inert');
@@ -439,7 +443,6 @@
     if (C.hero) heroFrame(M.heroP);
     if (C.bl) {
       blFrame(M.blP, M.blEnter);
-      if (M.blTop < vh() * 2.5 && M.blBottom > -vh()) preloadSounds();
       if (M.blTop < vh() && M.blBottom > vh() * 0.65) {
         setSectionSound(SOUND_FILES[lastBeat] || 'wildamore');
       }
