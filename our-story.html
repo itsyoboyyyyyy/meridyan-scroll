@@ -299,14 +299,35 @@
     v.addEventListener('canplay', function () { v.setAttribute('data-playback', 'playing'); }, { once: true });
   });
 
-  var ticking = false;
+  // Crossfade: each chapter's fixed stage fades by its section's viewport
+  // visibility — same dissolve the front page uses between pinned scenes.
+  var stages = chapters.map(function (ch) { return ch.querySelector('.water-stage'); });
+  var fades = chapters.map(function () { return { cur: -1, target: 0 }; });
+  function visFrac(el) {
+    var r = el.getBoundingClientRect(), h = vh();
+    return clamp((Math.min(r.bottom, h) - Math.max(r.top, 0)) / h);
+  }
+
+  var ticking = false, busy = false;
   function frame() {
-    ticking = false;
+    ticking = false; busy = false;
     var h = vh();
     chapters.forEach(function (ch, i) {
       var r = ch.getBoundingClientRect();
       var s = clamp(-r.top / Math.max(1, r.height - h));
       ch.style.setProperty('--journey', s.toFixed(4));
+      var st = stages[i], fd = fades[i];
+      if (st) {
+        fd.target = ss(0, 0.9, visFrac(ch));
+        var prev = fd.cur < 0 ? fd.target : fd.cur;
+        var o = prev + (fd.target - prev) * 0.16;
+        fd.cur = o;
+        if (Math.abs(o - fd.target) > 0.002) busy = true;
+        var os = o.toFixed(4);
+        if (st.__op !== os) { st.__op = os; st.style.opacity = os; }
+        var hidden = o < 0.05;
+        if (st.__hid !== hidden) { st.__hid = hidden; st.style.visibility = hidden ? 'hidden' : 'visible'; }
+      }
       var rn = reads[i].length;
       reads[i].forEach(function (el, j) {
         var w = 0.86 / Math.max(1, rn);
@@ -323,6 +344,8 @@
         else if (!v.paused) v.pause();
       }
     });
+    // keep lerping opacities until they settle, even after scroll stops
+    if (busy) requestAnimationFrame(frame);
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
   window.addEventListener('scroll', onScroll, { passive: true });
