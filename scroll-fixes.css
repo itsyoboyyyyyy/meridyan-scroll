@@ -821,3 +821,6 @@ html.has-announce .morpho-header{top:var(--ann-h)}
 
 /* JS-driven internal links: keep pointer affordance without href */
 a[data-nav]{cursor:pointer}
+
+/* Mega-menu caption: keep taglines at two lines (Ember's fit on one) */
+.morpho-mega-film figcaption em{max-width:248px}
