@@ -299,7 +299,10 @@
       if (shot.img) setOp(shot.img, '1');
       var copy = shot.copy;
       if (copy) {
-        var lc = op * ss(0.05, 0.35, local) * (i === n - 1 ? 1 : (1 - ss(0.85, 1, local)));
+        // Copy opacity tracks the shot's --film-opacity exactly so text and
+        // image switch together; .blue-life-copy gets the same 0.9s opacity
+        // transition as .blue-life-shot in CSS so they land in sync.
+        var lc = op;
         if (i === 0) lc = Math.max(lc, enterVis * (1 - ss(0, 0.12, p)) * 0.95);
         setVar(copy, '--life-copy', lc.toFixed(4));
         setVar(copy, '--life-rise', '0px');
