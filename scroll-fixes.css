@@ -818,3 +818,6 @@ html.has-announce .morpho-header{top:var(--ann-h)}
 /* Our Story + reading text: full-strength copy, no scroll dimming or drift.
    Matches the front page — sections crossfade, text stays put. */
 [data-scroll-reading="true"], [data-scroll-reading=true] { --read-rest-opacity: 1 !important; }
+
+/* JS-driven internal links: keep pointer affordance without href */
+a[data-nav]{cursor:pointer}

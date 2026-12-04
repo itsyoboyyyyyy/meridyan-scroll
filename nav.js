@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded',function(){
       els.forEach(function(e){
         var s=document.createElement('a');
         s.className='mmm-link mmm-el';
-        s.href='element.html?e='+e[0];
+        s.setAttribute('data-nav','element.html?e='+e[0]);
         if(a.target)s.target=a.target;
         s.textContent=e[1];
         sub.appendChild(s);
@@ -399,4 +399,32 @@ document.addEventListener('DOMContentLoaded',function(){
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+})();
+
+// Internal links carry data-nav instead of href so the browser status bar
+// does not preview the github.io iframe URL. This handler navigates them.
+(function(){
+  function go(a){
+    var u=a.getAttribute('data-nav');
+    if(!u)return;
+    if(u.charAt(0)==='#'){
+      var t=document.querySelector(u);
+      if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+    var url=new URL(u,location.href).href;
+    if(a.target==='_top'&&window.top!==window)window.top.location.href=url;
+    else location.href=url;
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[data-nav]');
+    if(!a)return;
+    e.preventDefault();go(a);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter')return;
+    var a=e.target.closest&&e.target.closest('a[data-nav]');
+    if(!a)return;
+    e.preventDefault();go(a);
+  });
 })();
