@@ -269,17 +269,29 @@ document.addEventListener('DOMContentLoaded',function(){
     if(dest.indexOf('elements.html')>-1){
       var row=document.createElement('div');
       row.className='mmm-elrow';
+      c.removeAttribute('data-nav');
+      c.removeAttribute('href');
+      c.setAttribute('role','button');
+      c.setAttribute('aria-expanded','false');
+      c.setAttribute('aria-controls','mmm-elements-sub');
       row.appendChild(c);
       var caret=document.createElement('button');
       caret.type='button';
       caret.className='mmm-caret';
-      caret.setAttribute('aria-expanded','false');
-      caret.setAttribute('aria-label','Show the eight elements');
-      caret.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      caret.setAttribute('aria-hidden','true');
+      caret.tabIndex=-1;
+      caret.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
       row.appendChild(caret);
       list.appendChild(row);
       var sub=document.createElement('div');
       sub.className='mmm-sub mmm-collapsed';
+      sub.id='mmm-elements-sub';
+      var all=document.createElement('a');
+      all.className='mmm-link mmm-el mmm-all';
+      all.setAttribute('data-nav','elements.html');
+      if(a.target)all.target=a.target;
+      all.textContent='All Elements';
+      sub.appendChild(all);
       els.forEach(function(e){
         var s=document.createElement('a');
         s.className='mmm-link mmm-el';
@@ -289,12 +301,14 @@ document.addEventListener('DOMContentLoaded',function(){
         sub.appendChild(s);
       });
       list.appendChild(sub);
-      caret.addEventListener('click',function(){
+      function toggleEl(){
         var open=sub.classList.toggle('mmm-collapsed')===false;
         caret.classList.toggle('open',open);
-        caret.setAttribute('aria-expanded',open?'true':'false');
-        caret.setAttribute('aria-label',open?'Hide the eight elements':'Show the eight elements');
-      });
+        c.setAttribute('aria-expanded',open?'true':'false');
+      }
+      c.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();toggleEl();});
+      c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleEl();}});
+      caret.addEventListener('click',function(e){e.stopPropagation();toggleEl();});
       return;
     }
     list.appendChild(c);

@@ -632,6 +632,7 @@ html.has-announce .morpho-header{top:var(--ann-h)}
 .mmm-caret svg{transition:transform .2s ease}
 .mmm-caret.open svg{transform:rotate(180deg)}
 .mmm-el{font-size:clamp(16px,4.2vw,20px);min-height:44px;color:#c7d4dd}
+.mmm-all{color:#f8fbff}
 .mmm-el::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#d0edff55;margin-right:12px;flex:none}
 }
 @media(max-width:600px){.morpho-mobile-menu.open{top:calc(var(--ann-h,0px) + 74px)}}
