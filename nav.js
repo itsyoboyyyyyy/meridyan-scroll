@@ -265,10 +265,21 @@ document.addEventListener('DOMContentLoaded',function(){
     var c=a.cloneNode(true);
     c.classList.add('mmm-link');
     c.removeAttribute('id');
-    list.appendChild(c);
-    if((a.getAttribute('href')||'').indexOf('elements.html')>-1){
+    var dest=a.getAttribute('data-nav')||a.getAttribute('href')||'';
+    if(dest.indexOf('elements.html')>-1){
+      var row=document.createElement('div');
+      row.className='mmm-elrow';
+      row.appendChild(c);
+      var caret=document.createElement('button');
+      caret.type='button';
+      caret.className='mmm-caret';
+      caret.setAttribute('aria-expanded','false');
+      caret.setAttribute('aria-label','Show the eight elements');
+      caret.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      row.appendChild(caret);
+      list.appendChild(row);
       var sub=document.createElement('div');
-      sub.className='mmm-sub';
+      sub.className='mmm-sub mmm-collapsed';
       els.forEach(function(e){
         var s=document.createElement('a');
         s.className='mmm-link mmm-el';
@@ -278,7 +289,15 @@ document.addEventListener('DOMContentLoaded',function(){
         sub.appendChild(s);
       });
       list.appendChild(sub);
+      caret.addEventListener('click',function(){
+        var open=sub.classList.toggle('mmm-collapsed')===false;
+        caret.classList.toggle('open',open);
+        caret.setAttribute('aria-expanded',open?'true':'false');
+        caret.setAttribute('aria-label',open?'Hide the eight elements':'Show the eight elements');
+      });
+      return;
     }
+    list.appendChild(c);
   });
 
   // Mobile-only: add account + cart links at the bottom of the menu
@@ -308,6 +327,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(panel.classList.contains('open')&&!panel.contains(e.target)&&!trig.contains(e.target))setOpen(false);
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false);});
+  window.addEventListener('pageshow',function(e){if(e.persisted)setOpen(false);});
 })();
 
 // Footer social links

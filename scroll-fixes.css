@@ -625,6 +625,12 @@ html.has-announce .morpho-header{top:var(--ann-h)}
 .mmm-link{display:flex;align-items:center;min-height:50px;color:#f8fbff;text-decoration:none;font:400 clamp(20px,5.5vw,28px)/1.2 Gotham,Arial,sans-serif;letter-spacing:-.01em;border-bottom:1px solid #d0edff1f;padding:8px 4px}
 .mmm-link:hover{color:#d0edff}
 .mmm-sub{padding-left:22px}
+.mmm-sub.mmm-collapsed{display:none}
+.mmm-elrow{display:flex;align-items:center}
+.mmm-elrow .mmm-link{flex:1;min-width:0}
+.mmm-caret{background:none;border:0;color:#c7d4dd;padding:10px 4px;cursor:pointer;display:flex;align-items:center;flex:none}
+.mmm-caret svg{transition:transform .2s ease}
+.mmm-caret.open svg{transform:rotate(180deg)}
 .mmm-el{font-size:clamp(16px,4.2vw,20px);min-height:44px;color:#c7d4dd}
 .mmm-el::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#d0edff55;margin-right:12px;flex:none}
 }
