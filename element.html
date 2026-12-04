@@ -11,7 +11,7 @@
 <link media="all" rel="stylesheet" href="css/914edfe8f866d2f8.css">
 <link media="all" rel="stylesheet" href="css/0107829da691d027.css">
 <link media="all" rel="stylesheet" href="css/water.css">
-<link media="all" rel="stylesheet" href="scroll-fixes.css?v=233">
+<link media="all" rel="stylesheet" href="scroll-fixes.css?v=234">
 <style>
   .ws-copy { max-width:640px; }
   .ws-long { font-size:clamp(16px,1.4vw,19px); line-height:1.9; color:#e9f0f4; }
@@ -101,19 +101,19 @@
 <section class="el-block" id="el-retreats"><div class="el-block-copy">
 <h2 class="el-h">Retreats <em>with the elements.</em></h2>
 <p class="el-sub" id="el-retreat-sub"></p>
-</div><figure class="el-block-media"><img id="el-retreat-img" src="site-files/mist.jpg" alt=""></figure>
+</div><figure class="el-block-media"><img id="el-retreat-img" src="site-files/mist.webp" alt=""></figure>
 </section>
 <section class="el-block el-block-alt" id="el-workshops"><div class="el-block-copy">
 <h2 class="el-h">Create <em>with your community.</em></h2>
 <p class="el-sub" id="el-workshop-sub"></p>
 <a class="element-btn el-block-btn" id="el-workshop-btn" href="#"><span class="el-btn-label">View Workshops</span> <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
-</div><figure class="el-block-media"><img id="el-workshop-img" src="site-files/mist.jpg" alt=""></figure>
+</div><figure class="el-block-media"><img id="el-workshop-img" src="site-files/mist.webp" alt=""></figure>
 </section>
 <section class="el-block" id="el-collection"><div class="el-block-copy">
 <h2 class="el-h">The <em id="el-coll-name"></em> collection.</h2>
 <p class="el-sub" id="el-collection-sub"></p>
 <a class="element-btn el-block-btn" id="el-collection-btn" href="#"><span class="el-btn-label">View Collection</span> <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
-</div><figure class="el-block-media"><img id="el-collection-img" src="site-files/mist.jpg" alt=""></figure>
+</div><figure class="el-block-media"><img id="el-collection-img" src="site-files/mist.webp" alt=""></figure>
 </section>
 <section class="el-block" id="el-wixpage" hidden><iframe id="el-wix-frame" title="The Meridyan" loading="lazy" scrolling="no"></iframe></section>
 </main>
@@ -158,7 +158,7 @@ const SUBS={
 retreats:function(n){return n+' retreats are immersive escapes — multi-day experiences shaped by the element’s landscape, rhythm, and community. Time away to reconnect, create, and return renewed.'},
 workshops:function(n){return "Our workshops are about more than making a crystal tree. They’re a chance to slow down, try something new, laugh a little, connect with the people around you, and leave with something you created entirely by hand."},
 collection:function(n,t){return 'The '+n+' collection brings the element into everyday life — handmade pieces inspired by '+t+'.'}};;
-const PHOTOS={astoria:{retreat:'site-files/astoria1.jpg',workshop:'site-files/create3.jpg',collection:'site-files/astoria2.png'},halcyon:{retreat:'site-files/halcyon1.jpg',workshop:'site-files/create2.jpg',collection:'site-files/halcyon2.png'},mirage:{retreat:'site-files/mirage1.jpg',workshop:'site-files/create1.jpg',collection:'site-files/mirage2.png',collectionBg:'#ffffff'},summit:{retreat:'site-files/mountains1.jpg',workshop:'site-files/hero4.jpg',collection:'site-files/summit1.jpg'},horizon:{retreat:'site-files/wheat1.jpg',workshop:'site-files/hero3.jpg',collection:'site-files/horizon1.jpg'},ember:{retreat:'site-files/ember1.jpg',workshop:'site-files/hero1.jpg',collection:'site-files/ember2.png'},siren:{retreat:'site-files/ocean1.jpg',workshop:'site-files/hero2.jpg',collection:'site-files/siren3.jpg'},wildamore:{retreat:'site-files/nature4.jpg',workshop:'site-files/hero5.jpeg',collection:'site-files/green6.png'}};;
+const PHOTOS={astoria:{retreat:'site-files/astoria1.webp',workshop:'site-files/create3.webp',collection:'site-files/astoria2.webp'},halcyon:{retreat:'site-files/halcyon1.webp',workshop:'site-files/create2.webp',collection:'site-files/halcyon2.webp'},mirage:{retreat:'site-files/mirage1.webp',workshop:'site-files/create1.webp',collection:'site-files/mirage2.webp',collectionBg:'#ffffff'},summit:{retreat:'site-files/mountains1.webp',workshop:'site-files/hero4.webp',collection:'site-files/summit1.webp'},horizon:{retreat:'site-files/wheat1.webp',workshop:'site-files/hero3.webp',collection:'site-files/horizon1.webp'},ember:{retreat:'site-files/ember1.webp',workshop:'site-files/hero1.webp',collection:'site-files/ember2.webp'},siren:{retreat:'site-files/ocean1.webp',workshop:'site-files/hero2.webp',collection:'site-files/siren3.webp'},wildamore:{retreat:'site-files/nature4.webp',workshop:'site-files/hero5.webp',collection:'site-files/green6.webp'}};;
 var amb=new Audio();amb.loop=true;amb.volume=0;amb.preload='auto';
 var soundOn=false;
 var VOL_XPATH='M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z';
@@ -196,9 +196,9 @@ window.addEventListener('message',function(e){
   if(e.data&&e.data.meridyanResize){var h=Math.ceil(e.data.meridyanResize)+24;wixFrame.style.height=h+'px';}
 });
 var ph=PHOTOS[key]||{};
-document.getElementById('el-retreat-img').src=ph.retreat||'site-files/mist.jpg';
-document.getElementById('el-workshop-img').src=ph.workshop||'site-files/mist.jpg';
-var ci=document.getElementById('el-collection-img');ci.src=ph.collection||'site-files/mist.jpg';
+document.getElementById('el-retreat-img').src=ph.retreat||'site-files/mist.webp';
+document.getElementById('el-workshop-img').src=ph.workshop||'site-files/mist.webp';
+var ci=document.getElementById('el-collection-img');ci.src=ph.collection||'site-files/mist.webp';
 ci.closest('.el-block-media').style.background=ph.collectionBg||'';
 var sp=document.getElementById('el-spotify');
 var accent=el.color||'#d0edff';
