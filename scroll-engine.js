@@ -7,7 +7,97 @@
   var ss = function (a, b, x) { var t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
   var vh = function () { return window.innerHeight; };
 
-  function setVar(el, k, v) { if (el) el.style.setProperty(k, v); }
+  // Write-dedup helpers: during scroll every frame() rewrites the same vars.
+  // Skipping identical writes avoids invalidating style for unchanged scenes.
+  function elCache(el) { return el.__sv || (el.__sv = {}); }
+  function setVar(el, k, v) { if (!el) return; var c = elCache(el); if (c[k] === v) return; c[k] = v; el.style.setProperty(k, v); }
+  function setOp(el, v) { if (!el) return; var c = elCache(el); if (c.__op === v) return; c.__op = v; el.style.opacity = v; }
+  function setAttr(el, n, v) { if (!el) return; if (el.getAttribute(n) !== v) el.setAttribute(n, v); }
+
+  // Scene graph cache — querySelectorAll/getElementById once instead of every
+  // frame. Built lazily on the first frame (script is deferred, DOM is ready).
+  var C = null;
+  function buildCache() {
+    C = { hero: null, terr: [], bz: null, bl: null, h2o: null, fw: null };
+    var hero = document.getElementById('flow-hero');
+    if (hero) {
+      var hs = hero.querySelector('.flow-stage');
+      C.hero = {
+        el: hero, stage: hs,
+        desc: hs && hs.querySelector('[data-scroll-reading]'),
+        introRight: (hs && hs.querySelector('.flow-intro-right')) || hero.querySelector('.flow-intro-right'),
+        mob: window.matchMedia('(max-width: 700px)')
+      };
+    }
+    document.querySelectorAll('.territory-journey').forEach(function (section) {
+      var stage = section.querySelector('.territory-stage');
+      if (!stage) return;
+      var panels = Array.prototype.slice.call(stage.querySelectorAll('.territory-panel')).map(function (panel) {
+        return {
+          el: panel,
+          read: panel.querySelector('[data-scroll-reading]'),
+          video: panel.querySelector('.territory-film-image')
+        };
+      });
+      C.terr.push({ section: section, stage: stage, panels: panels });
+    });
+    var bzEl = document.getElementById('flow-bluezones');
+    if (bzEl) {
+      var bs = bzEl.querySelector('.bluezone-stage');
+      if (bs) {
+        var place = bs.querySelector('.bz-current-place');
+        C.bz = {
+          el: bzEl, stage: bs,
+          pins: Array.prototype.slice.call(bs.querySelectorAll('.bz-pin')),
+          lis: Array.prototype.slice.call(bs.querySelectorAll('.bz-index li')),
+          target: bs.querySelector('.bz-nicoya-target'),
+          num: place && place.querySelector('span'),
+          nm: place && place.querySelector('strong'),
+          ct: place && place.querySelector('small'),
+          worldRead: bs.querySelector('.bz-world [data-scroll-reading]'),
+          nicoyaRead: bs.querySelector('.bz-nicoya [data-scroll-reading]')
+        };
+      }
+    }
+    var blEl = document.getElementById('flow-essential');
+    if (blEl) {
+      var bls = blEl.querySelector('.bluezone-life-stage');
+      if (bls) {
+        var copies = Array.prototype.slice.call(bls.querySelectorAll('.blue-life-copy'));
+        C.bl = {
+          el: blEl, stage: bls, copies: copies, beats: bls.querySelectorAll('.blue-life-beats i'),
+          shots: Array.prototype.slice.call(bls.querySelectorAll('.blue-life-shot')).map(function (shot, i) {
+            var copy = copies[i];
+            return {
+              el: shot,
+              video: shot.querySelector('video'),
+              img: shot.querySelector('img'),
+              copy: copy,
+              read: copy && copy.querySelector('[data-scroll-reading]')
+            };
+          })
+        };
+      }
+    }
+    var h2oEl = document.getElementById('flow-h2o');
+    if (h2oEl) {
+      var hs2 = h2oEl.querySelector('.mineral-story-stage') || h2oEl.querySelector('.water-cinema-stage');
+      if (hs2) {
+        C.h2o = {
+          el: h2oEl, stage: hs2,
+          video: hs2.querySelector('.mineral-pour-film video'),
+          poster: hs2.querySelector('.mineral-film-poster'),
+          minerals: Array.prototype.slice.call(hs2.querySelectorAll('.mineral-property')),
+          read: hs2.querySelector('.mineral-story-heading [data-scroll-reading]') || hs2.querySelector('[data-scroll-reading]')
+        };
+      }
+    }
+    var fwEl = document.getElementById('flow-water');
+    if (fwEl) {
+      var fs = fwEl.querySelector('.product-reveal');
+      if (fs) C.fw = { el: fwEl, stage: fs, eff: fs.querySelector('.sparkling-effervescence') };
+    }
+  }
 
   // progress of a tall section whose inner stage is position:sticky;top:0;height:100svh
   function progress(section) {
@@ -64,7 +154,10 @@
     } else {
       st.p = v;
     }
-    el.style.setProperty('--read-progress', (st.p * 1.05).toFixed(4));
+    // --read-progress intentionally not written: the scroll text-highlight was
+    // removed site-wide (--read-rest-opacity:1), so pushing the var every frame
+    // only forced style recalc across every .scroll-reading-word for nothing.
+    // st.p/st.tg are still tracked so readPending() can pace autoplay.
   }
 
   // During autoplay, is any on-screen reading block still catching up?
@@ -82,10 +175,10 @@
   }
 
   // ---------- HERO ----------
-  var hero = document.getElementById('flow-hero');
   function heroFrame(p) {
-    if (!hero) return;
-    var stage = hero.querySelector('.flow-stage');
+    var h = C.hero;
+    if (!h) return;
+    var stage = h.stage;
     setVar(stage, '--intro', (1 - ss(0.86, 0.97, p)).toFixed(4));
     setVar(stage, '--hero-light', ss(0.35, 0.85, p).toFixed(4));
     setVar(stage, '--object', (1 - ss(0.7, 0.92, p)).toFixed(4));
@@ -94,24 +187,17 @@
     setVar(stage, '--source', '0');
     setVar(stage, '--nature-copy', '0');
     setVar(stage, '--line', (p * 100).toFixed(2) + '%');
-    setVar(hero, '--scene-exit', ss(0.92, 1, p).toFixed(4));
-    setVar(hero, '--nature-exit', '0');
-    var desc = stage.querySelector('[data-scroll-reading]');
-    // Mobile text screen hands off at p~0.34; desktop at p~0.58. Finish the
-    // word-by-word read just before each so the final word fully highlights.
-    var mobRead = window.matchMedia('(max-width: 700px)').matches;
-    setRead(desc, mobRead ? ss(0.02, 0.30, p) : ss(0.04, 0.52, p));
-    var introRight = stage.querySelector('.flow-intro-right') || hero.querySelector('.flow-intro-right');
-    if (introRight) introRight.style.opacity = (1 - ss(0.78, 0.95, p)).toFixed(3);
+    setVar(h.el, '--scene-exit', ss(0.92, 1, p).toFixed(4));
+    setVar(h.el, '--nature-exit', '0');
+    setRead(h.desc, h.mob.matches ? ss(0.02, 0.30, p) : ss(0.04, 0.52, p));
+    if (h.introRight) setOp(h.introRight, (1 - ss(0.78, 0.95, p)).toFixed(3));
   }
 
   // ---------- TERRITORY (flow-life, flow-everyday) ----------
-  function territory(section) {
-    var stage = section.querySelector('.territory-stage');
-    if (!stage) return;
-    var p = progress(section);
-    setVar(section, '--territory-progress', (p * 100).toFixed(2) + '%');
-    var panels = Array.prototype.slice.call(stage.querySelectorAll('.territory-panel'));
+  function territory(t, p) {
+    var stage = t.stage;
+    setVar(t.section, '--territory-progress', (p * 100).toFixed(2) + '%');
+    var panels = t.panels;
     var n = panels.length || 1;
     var act = 1 / n, best = 0, bestOp = -1;
     panels.forEach(function (panel, i) {
@@ -124,33 +210,34 @@
       var drift = clamp(local * 0.5);
       var title = ss(0.04, 0.4, local);
       var body = ss(0.15, 0.55, local);
-      setVar(panel, '--panel-opacity', op.toFixed(4));
-      setVar(panel, '--copy-opacity', copy.toFixed(4));
-      setVar(panel, '--panel-drift', drift.toFixed(4));
-      setVar(panel, '--ritual-progress', local.toFixed(4));
-      setVar(panel, '--title-reveal', title.toFixed(4));
-      setVar(panel, '--body-reveal', body.toFixed(4));
-      setVar(panel, '--copy-rise', ((1 - ss(0.05, 0.45, local)) * 28).toFixed(2) + 'px');
-      setRead(panel.querySelector('[data-scroll-reading]'), ss(0.2, 0.8, local));
+      var el = panel.el;
+      setVar(el, '--panel-opacity', op.toFixed(4));
+      setVar(el, '--copy-opacity', copy.toFixed(4));
+      setVar(el, '--panel-drift', drift.toFixed(4));
+      setVar(el, '--ritual-progress', local.toFixed(4));
+      setVar(el, '--title-reveal', title.toFixed(4));
+      setVar(el, '--body-reveal', body.toFixed(4));
+      setVar(el, '--copy-rise', ((1 - ss(0.05, 0.45, local)) * 28).toFixed(2) + 'px');
+      setRead(panel.read, ss(0.2, 0.8, local));
       var running = op > 0.6;
-      panel.setAttribute('data-running', String(running));
-      panel.setAttribute('aria-hidden', String(op < 0.5));
-      if (op < 0.05) panel.setAttribute('inert', ''); else panel.removeAttribute('inert');
-      var video = panel.querySelector('.territory-film-image');
+      setAttr(el, 'data-running', String(running));
+      setAttr(el, 'aria-hidden', String(op < 0.5));
+      if (op < 0.05) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+      var video = panel.video;
       if (video) {
-        video.style.opacity = op.toFixed(3);
+        setOp(video, op.toFixed(3));
         manageVideo(video, op > 0.1);
-        video.setAttribute('data-playback', op > 0.55 ? 'playing' : 'paused');
+        setAttr(video, 'data-playback', op > 0.55 ? 'playing' : 'paused');
       }
       if (op > bestOp) { bestOp = op; best = i; }
     });
-    var shot = panels[best] && panels[best].getAttribute('data-shot');
-    if (shot && section.getAttribute('data-active-shot') !== shot) {
-      section.setAttribute('data-active-shot', shot);
-      section.setAttribute('data-surf-visible', String(shot === 'surf' && bestOp > 0.6));
-      section.setAttribute('data-surf-playing', String(shot === 'surf' && bestOp > 0.6));
+    var shot = panels[best] && panels[best].el.getAttribute('data-shot');
+    if (shot && t.section.getAttribute('data-active-shot') !== shot) {
+      t.section.setAttribute('data-active-shot', shot);
+      t.section.setAttribute('data-surf-visible', String(shot === 'surf' && bestOp > 0.6));
+      t.section.setAttribute('data-surf-playing', String(shot === 'surf' && bestOp > 0.6));
     }
-    stage.setAttribute('data-pinned', String(p > 0.001 && p < 0.999));
+    setAttr(stage, 'data-pinned', String(p > 0.001 && p < 0.999));
   }
 
   // ---------- BLUE ZONES journey ----------
@@ -158,117 +245,95 @@
     ['Okinawa', 'Japan'], ['Sardinia', 'Italy'], ['Ikaria', 'Greece'],
     ['Loma Linda', 'California, USA'], ['Nicoya', 'Costa Rica']
   ];
-  var bz = document.getElementById('flow-bluezones');
   function bzFrame(p) {
-    if (!bz) return;
-    var stage = bz.querySelector('.bluezone-stage');
-    setVar(bz, '--bz-progress', (p * 100).toFixed(2) + '%');
-    setVar(bz, '--bz-zoom', ss(0.5, 0.95, p).toFixed(4));
+    var b = C.bz;
+    if (!b) return;
+    var stage = b.stage;
+    setVar(b.el, '--bz-progress', (p * 100).toFixed(2) + '%');
+    setVar(b.el, '--bz-zoom', ss(0.5, 0.95, p).toFixed(4));
     var cf = Math.min(p * 5, 4.999);
     var ch = clamp(Math.floor(cf), 0, 4);
-    if (bz.getAttribute('data-chapter') !== String(ch)) bz.setAttribute('data-chapter', String(ch));
-    var pins = stage.querySelectorAll('.bz-pin');
-    pins.forEach(function (pin, i) {
-      pin.setAttribute('data-active', String(i === ch));
+    setAttr(b.el, 'data-chapter', String(ch));
+    b.pins.forEach(function (pin, i) {
+      setAttr(pin, 'data-active', String(i === ch));
       // continuous crossfade: pins fade by distance to the fractional chapter position
-      pin.style.opacity = clamp(1.15 - Math.abs(i - cf), 0, 1).toFixed(3);
+      setOp(pin, clamp(1.15 - Math.abs(i - cf), 0, 1).toFixed(3));
     });
-    var target = stage.querySelector('.bz-nicoya-target');
-    if (target) target.style.opacity = ch === 4 ? '1' : '0';
-    var lis = stage.querySelectorAll('.bz-index li');
-    lis.forEach(function (li, i) { li.setAttribute('data-active', String(i === ch)); });
-    var place = stage.querySelector('.bz-current-place');
-    if (place) {
-      var num = place.querySelector('span'), nm = place.querySelector('strong'), ct = place.querySelector('small');
-      if (num) num.textContent = '0' + (ch + 1) + ' / 05';
-      if (nm) nm.textContent = bzNames[ch][0];
-      if (ct) ct.textContent = bzNames[ch][1];
-    }
-    var worldRead = stage.querySelector('.bz-world [data-scroll-reading]');
-    var nicoyaRead = stage.querySelector('.bz-nicoya [data-scroll-reading]');
-    setRead(worldRead, ss(0.02, 0.4, p));
-    setRead(nicoyaRead, ss(0.4, 0.9, p));
-    stage.setAttribute('data-pinned', String(p > 0.001 && p < 0.999));
+    if (b.target) setOp(b.target, ch === 4 ? '1' : '0');
+    b.lis.forEach(function (li, i) { setAttr(li, 'data-active', String(i === ch)); });
+    if (b.num) { var t1 = '0' + (ch + 1) + ' / 05'; if (b.num.textContent !== t1) b.num.textContent = t1; }
+    if (b.nm) { if (b.nm.textContent !== bzNames[ch][0]) b.nm.textContent = bzNames[ch][0]; }
+    if (b.ct) { if (b.ct.textContent !== bzNames[ch][1]) b.ct.textContent = bzNames[ch][1]; }
+    setRead(b.worldRead, ss(0.02, 0.4, p));
+    setRead(b.nicoyaRead, ss(0.4, 0.9, p));
+    setAttr(stage, 'data-pinned', String(p > 0.001 && p < 0.999));
   }
 
   // ---------- BLUE ZONE LIFE (flow-essential) ----------
-  var bl = document.getElementById('flow-essential');
   var lastBeat = 0;
-  function blFrame(p) {
-    if (!bl) return;
-    var stage = bl.querySelector('.bluezone-life-stage');
+  function blFrame(p, enterVis) {
+    var b = C.bl;
+    if (!b) return;
+    var stage = b.stage;
     setVar(stage, '--life-progress', p.toFixed(4));
-    var shots = Array.prototype.slice.call(stage.querySelectorAll('.blue-life-shot'));
-    var copies = Array.prototype.slice.call(stage.querySelectorAll('.blue-life-copy'));
-    var beats = stage.querySelectorAll('.blue-life-beats i');
-    // While the stage is still sliding up into view (before it pins), fade the
-    // first story in with the entrance instead of making users wait ~1 screen
-    // of scroll before any Wildamore copy appears.
-    var stageRect = stage.getBoundingClientRect();
-    var enterVis = clamp((vh() - stageRect.top) / vh());
+    var shots = b.shots;
     var n = shots.length || 1, act = 1 / n, ch = clamp(Math.floor(p * n), 0, n - 1);
     lastBeat = ch;
-    bl.setAttribute('data-beat', String(ch));
-    beats.forEach(function (b, i) { b.setAttribute('data-active', String(i === ch)); });
+    setAttr(b.el, 'data-beat', String(ch));
+    Array.prototype.forEach.call(b.beats, function (bt, i) { setAttr(bt, 'data-active', String(i === ch)); });
     shots.forEach(function (shot, i) {
       var a0 = i * act, a1 = (i + 1) * act;
       var local = clamp((p - a0) / (a1 - a0));
       var fin = i === 0 ? 1 : ss(a0 - 0.04, a0 + 0.04, p);
       var fout = i === n - 1 ? 1 : (1 - ss(a1 - 0.04, a1 + 0.04, p));
       var op = fin * fout;
-      setVar(shot, '--film-opacity', op.toFixed(4));
-      var video = shot.querySelector('video');
-      if (video) {
-        video.style.opacity = op.toFixed(3);
-        manageVideo(video, op > 0.1);
+      setVar(shot.el, '--film-opacity', op.toFixed(4));
+      if (shot.video) {
+        setOp(shot.video, op.toFixed(3));
+        manageVideo(shot.video, op > 0.1);
       }
-      var shotImg = shot.querySelector('img');
-      if (shotImg) shotImg.style.opacity = op.toFixed(3);
-      var copy = copies[i];
+      if (shot.img) setOp(shot.img, op.toFixed(3));
+      var copy = shot.copy;
       if (copy) {
         var lc = op * ss(0.05, 0.35, local) * (i === n - 1 ? 1 : (1 - ss(0.85, 1, local)));
         if (i === 0) lc = Math.max(lc, enterVis * (1 - ss(0, 0.12, p)) * 0.95);
         setVar(copy, '--life-copy', lc.toFixed(4));
         setVar(copy, '--life-rise', ((1 - ss(0.05, 0.4, local)) * 14).toFixed(2) + 'px');
-        setRead(copy.querySelector('[data-scroll-reading]'), ss(0.15, 0.75, local));
-        copy.setAttribute('aria-hidden', String(lc < 0.5));
+        setRead(shot.read, ss(0.15, 0.75, local));
+        setAttr(copy, 'aria-hidden', String(lc < 0.5));
         if (lc < 0.05) copy.setAttribute('inert', ''); else copy.removeAttribute('inert');
       }
     });
-    stage.setAttribute('data-pinned', String(p > 0.001 && p < 0.999));
+    setAttr(stage, 'data-pinned', String(p > 0.001 && p < 0.999));
   }
 
   // ---------- MINERAL / WATER CINEMA (flow-h2o) ----------
-  var h2o = document.getElementById('flow-h2o');
   function h2oFrame(p) {
-    if (!h2o) return;
-    var stage = h2o.querySelector('.mineral-story-stage') || h2o.querySelector('.water-cinema-stage');
-    if (!stage) return;
+    var h = C.h2o;
+    if (!h) return;
+    var stage = h.stage;
     setVar(stage, '--pour-progress', p.toFixed(4));
     setVar(stage, '--pour-finish', ss(0.72, 1, p).toFixed(4));
-    setVar(h2o, '--scene-exit', ss(0.85, 1, p).toFixed(4));
-    var video = stage.querySelector('.mineral-pour-film video');
-    var poster = stage.querySelector('.mineral-film-poster');
-    if (video) {
+    setVar(h.el, '--scene-exit', ss(0.85, 1, p).toFixed(4));
+    if (h.video) {
       var vin = ss(0.08, 0.5, p);
-      video.style.opacity = vin.toFixed(3);
-      scrub(video, p);
+      setOp(h.video, vin.toFixed(3));
+      scrub(h.video, p);
     }
-    if (poster) poster.style.opacity = (1 - ss(0.08, 0.5, p)).toFixed(3);
-    stage.querySelectorAll('.mineral-property').forEach(function (el, i) {
+    if (h.poster) setOp(h.poster, (1 - ss(0.08, 0.5, p)).toFixed(3));
+    h.minerals.forEach(function (el, i) {
       setVar(el, '--mineral-reveal', ss(0.28 + i * 0.13, 0.45 + i * 0.13, p).toFixed(4));
     });
-    setRead(stage.querySelector('.mineral-story-heading [data-scroll-reading]') || stage.querySelector('[data-scroll-reading]'), ss(0.02, 0.25, p));
-    stage.setAttribute('data-pinned', String(p > 0.001 && p < 0.999));
+    setRead(h.read, ss(0.02, 0.25, p));
+    setAttr(stage, 'data-pinned', String(p > 0.001 && p < 0.999));
   }
 
   // ---------- PRODUCT FINALE (flow-water) ----------
-  var fw = document.getElementById('flow-water');
   var burstDone = false;
   function fwFrame(p) {
-    if (!fw) return;
-    var stage = fw.querySelector('.product-reveal');
-    if (!stage) return;
+    var f = C.fw;
+    if (!f) return;
+    var stage = f.stage;
     setVar(stage, '--return-world', (1 - ss(0.04, 0.34, p)).toFixed(4));
     setVar(stage, '--return-studio', ss(0.18, 0.48, p).toFixed(4));
     setVar(stage, '--return-model', ss(0.34, 0.62, p).toFixed(4));
@@ -276,29 +341,53 @@
     setVar(stage, '--pair-progress', ss(0.58, 0.9, p).toFixed(4));
     setVar(stage, '--final-copy', ss(0.74, 1, p).toFixed(4));
     setVar(stage, '--recap-copy', ss(0.5, 0.82, p).toFixed(4));
-    var eff = stage.querySelector('.sparkling-effervescence');
-    if (eff) {
+    if (f.eff) {
       var pair = ss(0.58, 0.9, p);
-      if (pair > 0.92 && !burstDone) { eff.setAttribute('data-burst', 'true'); burstDone = true; }
+      if (pair > 0.92 && !burstDone) { f.eff.setAttribute('data-burst', 'true'); burstDone = true; }
       if (pair < 0.4) burstDone = false;
     }
-    stage.setAttribute('data-pinned', String(p > 0.001 && p < 0.999));
+    setAttr(stage, 'data-pinned', String(p > 0.001 && p < 0.999));
   }
 
   // ---------- HANDOFFS (crossfade between pinned stages) ----------
   var handoffStages = Array.prototype.slice.call(document.querySelectorAll('[data-handoff="true"]'));
   var handoffSmooth = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
-  function handoffs() {
-    var blStage = bl && bl.querySelector('.bluezone-life-stage');
-    handoffStages.forEach(function (stage) {
-      // Elements stage enters from below the fold — pin it fixed during the
-      // entry window so hero -> Wildamore crossfades instead of wiping
+  var handoffBusy = false;
+  // Measure pass: all getBoundingClientRect/visibleFraction reads happen here,
+  // before any style writes — avoids forced synchronous layout every frame.
+  function measureHandoffs() {
+    var blStage = C.bl && C.bl.stage;
+    var vhNow = vh();
+    return handoffStages.map(function (stage) {
       if (stage === blStage) {
-        var br = bl.getBoundingClientRect();
-        var entry = clamp((vh() - br.top) / vh());
-        if (br.top > 0 && br.top < vh()) stage.classList.add('is-incoming');
-        else stage.classList.remove('is-incoming');
-        var btarget = ss(0.08, 0.92, entry);
+        var br = C.bl.el.getBoundingClientRect();
+        var entry = clamp((vhNow - br.top) / vhNow);
+        return {
+          stage: stage, bl: true, entry: entry,
+          incoming: br.top > 0 && br.top < vhNow,
+          pinned: br.top <= 1,
+          offscreen: entry < 0.02, inert: entry < 0.03,
+          target: ss(0.08, 0.92, entry)
+        };
+      }
+      var f = visibleFraction(stage);
+      var r = stage.getBoundingClientRect();
+      return {
+        stage: stage, bl: false, f: f,
+        pinned: r.top <= 1 && r.bottom >= vhNow - 1,
+        offscreen: f < 0.02, inert: f < 0.03,
+        target: ss(0, 0.9, f)
+      };
+    });
+  }
+  function applyHandoffs(measured) {
+    measured.forEach(function (m) {
+      var stage = m.stage;
+      if (m.bl) {
+        // Elements stage enters from below the fold — pin it fixed during the
+        // entry window so hero -> Wildamore crossfades instead of wiping
+        stage.classList.toggle('is-incoming', m.incoming);
+        var btarget = m.target;
         var bprev = handoffSmooth ? (handoffSmooth.get(stage) || 0) : btarget;
         var bo = bprev + (btarget - bprev) * 0.16;
         if (Math.abs(bo - btarget) > 0.002) handoffBusy = true;
@@ -306,15 +395,12 @@
         setVar(stage, '--handoff-opacity', bo.toFixed(4));
         setVar(stage, '--handoff-copy', ss(0.2, 0.75, bo).toFixed(4));
         setVar(stage, '--handoff-exit-copy', ss(0, 0.55, bo).toFixed(4));
-        stage.setAttribute('data-offscreen', String(entry < 0.02));
-        stage.setAttribute('data-pinned', String(br.top <= 1));
-        if (entry < 0.03) stage.setAttribute('inert', ''); else stage.removeAttribute('inert');
+        setAttr(stage, 'data-offscreen', String(m.offscreen));
+        setAttr(stage, 'data-pinned', String(m.pinned));
+        if (m.inert) stage.setAttribute('inert', ''); else stage.removeAttribute('inert');
         return;
       }
-      var f = visibleFraction(stage);
-      // dissolve: stage stays translucent until ~90% visible so adjacent
-      // scenes genuinely crossfade instead of one wiping over the other
-      var target = ss(0, 0.9, f);
+      var target = m.target;
       var prev = handoffSmooth ? (handoffSmooth.get(stage) || 0) : target;
       var o = prev + (target - prev) * 0.16;
       if (Math.abs(o - target) > 0.002) handoffBusy = true;
@@ -322,12 +408,62 @@
       setVar(stage, '--handoff-opacity', o.toFixed(4));
       setVar(stage, '--handoff-copy', ss(0.2, 0.75, o).toFixed(4));
       setVar(stage, '--handoff-exit-copy', ss(0, 0.55, o).toFixed(4));
-      stage.setAttribute('data-offscreen', String(f < 0.02));
-      var pinned = stage.getBoundingClientRect();
-      stage.setAttribute('data-pinned', String(pinned.top <= 1 && pinned.bottom >= vh() - 1));
-      if (f < 0.03) stage.setAttribute('inert', ''); else stage.removeAttribute('inert');
-      stage.style.opacity = '';
+      setAttr(stage, 'data-offscreen', String(m.offscreen));
+      setAttr(stage, 'data-pinned', String(m.pinned));
+      if (m.inert) stage.setAttribute('inert', ''); else stage.removeAttribute('inert');
+      if (stage.style.opacity !== '') stage.style.opacity = '';
     });
+  }
+
+  var M = {};
+  function measure() {
+    if (!C) buildCache();
+    M.heroP = C.hero ? progress(C.hero.el) : 0;
+    M.blP = C.bl ? progress(C.bl.el) : 0;
+    M.blEnter = 0; M.blTop = -1e9; M.blBottom = 1e9;
+    if (C.bl) {
+      var br = C.bl.el.getBoundingClientRect();
+      M.blTop = br.top; M.blBottom = br.bottom;
+      var sr = C.bl.stage.getBoundingClientRect();
+      M.blEnter = clamp((vh() - sr.top) / vh());
+    }
+    M.terr = C.terr.map(function (t) { return progress(t.section); });
+    M.bzP = C.bz ? progress(C.bz.el) : 0;
+    M.h2oP = C.h2o ? progress(C.h2o.el) : 0;
+    M.fwP = C.fw ? progress(C.fw.el) : 0;
+    M.handoffs = measureHandoffs();
+  }
+
+  function frame() {
+    measure();
+    if (C.hero) heroFrame(M.heroP);
+    if (C.bl) {
+      blFrame(M.blP, M.blEnter);
+      if (M.blTop < vh() * 2.5 && M.blBottom > -vh()) preloadSounds();
+      if (M.blTop < vh() && M.blBottom > vh() * 0.65) {
+        setSectionSound(SOUND_FILES[lastBeat] || 'wildamore');
+      }
+    }
+    for (var i = 0; i < C.terr.length; i++) territory(C.terr[i], M.terr[i]);
+    if (C.bz) bzFrame(M.bzP);
+    if (C.h2o) h2oFrame(M.h2oP);
+    if (C.fw) fwFrame(M.fwP);
+    applyHandoffs(M.handoffs);
+  }
+
+  // continuous rAF loop — keeps lerped handoffs converging even after scroll stops.
+  // When scroll position is unchanged and all handoff lerps have settled, skip
+  // the whole frame: every frame() call does getBoundingClientRect + dozens of
+  // style writes, which was burning CPU even when the page sat still.
+  var lastY = -1;
+  function loop() {
+    var y = window.scrollY || document.documentElement.scrollTop;
+    if (y !== lastY || handoffBusy) {
+      lastY = y;
+      handoffBusy = false;
+      frame();
+    }
+    requestAnimationFrame(loop);
   }
 
   // ---------- fallback poster for the hero landscape video ----------
@@ -439,37 +575,6 @@
     }
   }
 
-  function frame() {
-    if (hero) heroFrame(progress(hero));
-    if (bl) {
-      blFrame(progress(bl));
-      var blr = bl.getBoundingClientRect();
-      if (blr.top < window.innerHeight * 2.5 && blr.bottom > -window.innerHeight) preloadSounds();
-      if (blr.top < window.innerHeight && blr.bottom > window.innerHeight * 0.65) {
-        setSectionSound(SOUND_FILES[lastBeat] || 'wildamore');
-      }
-    }
-    document.querySelectorAll('.territory-journey').forEach(territory);
-    if (bz) bzFrame(progress(bz));
-    if (h2o) h2oFrame(progress(h2o));
-    if (fw) fwFrame(progress(fw));
-    handoffs();
-  }
-
-  // continuous rAF loop — keeps lerped handoffs converging even after scroll stops.
-  // When scroll position is unchanged and all handoff lerps have settled, skip
-  // the whole frame: every frame() call does getBoundingClientRect + dozens of
-  // style writes, which was burning CPU even when the page sat still.
-  var lastY = -1, handoffBusy = false;
-  function loop() {
-    var y = window.scrollY || document.documentElement.scrollTop;
-    if (y !== lastY || handoffBusy) {
-      lastY = y;
-      handoffBusy = false;
-      frame();
-    }
-    requestAnimationFrame(loop);
-  }
   window.addEventListener('resize', function () { lastY = -1; });
   // ---------- ambient section audio ----------
   var SOUND_FILES = ['wildamore', 'siren', 'ember', 'horizon', 'summit', 'mirage', 'halcyon', 'astoria'];
