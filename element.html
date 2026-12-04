@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workshops — The Meridyan</title>
 <meta name="description" content="Workshops at The Meridyan — slow down, try something new, and leave with something you created entirely by hand.">
-<style>.el-stage .blue-life-films{opacity:1}.blue-life-shot>video{display:block!important;opacity:1!important;width:100%;height:100%;object-fit:cover}html,body{margin:0;padding:0;background:#101820}</style>
+<style>.el-stage .blue-life-films{opacity:1}.blue-life-shot>video,.blue-life-shot>img{display:block!important;opacity:1!important;width:100%;height:100%;object-fit:cover}html,body{margin:0;padding:0;background:#101820}</style>
 <link media="all" rel="stylesheet" href="css/fd61ed82119a6d0c.css">
 <link media="all" rel="stylesheet" href="css/1377dd7e572981b0.css">
 <link media="all" rel="stylesheet" href="css/81c3c7df92520b79.css">
@@ -82,7 +82,7 @@
 <main>
 <section class="el-hero bluezone-life">
 <div class="bluezone-life-stage el-stage">
-<div class="blue-life-films"><div class="blue-life-shot" style="--film-opacity:1"><video id="el-video" autoplay muted loop playsinline></video></div></div>
+<div class="blue-life-films"><div class="blue-life-shot" style="--film-opacity:1"><img id="el-img" alt="" decoding="async"></div></div>
 <div class="blue-life-shade"></div>
 <div class="blue-life-stories">
 <article class="blue-life-copy" style="--life-copy:1;--life-rise:0px">
@@ -170,7 +170,7 @@ function fadeAmb(t,d){var f=amb.volume,n=performance.now();(function st(){var k=
 function setAmb(k){amb.pause();amb.src='assets/user/sounds/'+k+'.mp3';amb.load();if(soundOn){amb.play().then(function(){fadeAmb(.1,800);}).catch(function(){['pointerdown','keydown'].forEach(function(ev){addEventListener(ev,function(){amb.play().then(function(){fadeAmb(.1,800);}).catch(function(){});},{once:true});});});}}
 document.querySelectorAll('.site-sound-toggle').forEach(function(btn){sndBtns.push(btn);btn.addEventListener('click',function(){soundOn=!soundOn;try{localStorage.setItem('meridyanSound',soundOn?'1':'0');}catch(e){}syncSnd();if(soundOn){amb.play().then(function(){fadeAmb(.1,800);}).catch(function(){});}else{fadeAmb(0,350);setTimeout(function(){if(!soundOn)amb.pause();},400);}});});
 syncSnd();
-var v=document.getElementById('el-video');
+var v=document.getElementById('el-img');
 function render(key){
 key=(key||'wildamore').toLowerCase();if(!ELEMENTS[key])key='wildamore';
 var el=ELEMENTS[key];
@@ -211,9 +211,8 @@ if(el.spotify){
 }else{
   sp.innerHTML='<div class="sp-placeholder"><span class="sp-art"></span><span class="sp-meta"><strong>'+N+' playlist</strong><small>Coming soon</small></span><span class="sp-play"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></div>';
 }
-if(v.getAttribute('src')!==el.video){v.src=el.video;v.load();}
-v.play().catch(function(){});
-setAmb(key);
+var poster='assets/blue-zone/'+key+'.jpg';
+if(v.getAttribute('src')!==poster){v.src=poster;}
 }
 function curKey(){return (new URLSearchParams(location.search).get('e')||'wildamore').toLowerCase();}
 render(curKey());
