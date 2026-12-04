@@ -348,3 +348,55 @@ document.addEventListener('DOMContentLoaded',function(){
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
+
+// Autoplay: cinematic auto-scroll on every page. Runs before scroll-engine's
+// own copy (nav.js is a classic end-of-body script, engine is deferred), so
+// dataset.wired makes the engine skip — one handler everywhere.
+(function(){
+  var AUTO_SPEED = 200;   // px per second — cinematic but not sluggish
+  var RAMP_MS = 900;      // ease-in so it doesn't lurch at the start
+  var EASE_PX = 600;      // ease-out distance before the page bottom
+  var PLAY='<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg><span>Play</span>';
+  var PAUSE='<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"></rect><rect x="5" y="3" width="5" height="18" rx="1"></rect></svg><span>Pause</span>';
+  function wire(){
+    var btn=document.querySelector('.site-autoplay');
+    var player=document.querySelector('.site-player');
+    if(!btn||btn.dataset.wired)return;
+    btn.dataset.wired='1';
+    var playing=false,raf=0,last=0,t0=0;
+    function setState(on){
+      btn.setAttribute('aria-pressed',String(on));
+      btn.setAttribute('aria-label',on?'Pause experience':'Play experience');
+      btn.innerHTML=on?PAUSE:PLAY;
+      if(player)player.setAttribute('data-autoplay',on?'true':'false');
+    }
+    function tick(t){
+      if(!playing)return;
+      if(!last)last=t;
+      var dt=(t-last)/1000;last=t;
+      var max=document.documentElement.scrollHeight-window.innerHeight;
+      var y=window.scrollY||document.documentElement.scrollTop;
+      if(y>=max-2){stop();window.scrollTo({top:max,behavior:'instant'});return;}
+      var ramp=Math.min(1,(t-t0)/RAMP_MS);
+      var ease=Math.min(1,(max-y)/EASE_PX);
+      window.scrollTo({top:y+AUTO_SPEED*ramp*ease*dt,behavior:'instant'});
+      raf=requestAnimationFrame(tick);
+    }
+    function start(){
+      if(playing)return;
+      playing=true;last=0;t0=performance.now();setState(true);
+      raf=requestAnimationFrame(tick);
+    }
+    function stop(){
+      playing=false;cancelAnimationFrame(raf);setState(false);
+    }
+    btn.addEventListener('click',function(){
+      if(btn.getAttribute('aria-pressed')==='true')stop();else start();
+    });
+    // any manual scroll input takes over and pauses the auto-play
+    ['wheel','touchstart','keydown'].forEach(function(ev){
+      window.addEventListener(ev,function(){if(playing)stop();},{passive:true});
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+})();
