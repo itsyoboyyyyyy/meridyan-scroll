@@ -40,10 +40,10 @@ document.addEventListener('DOMContentLoaded',function(){
   };
   var ARROW='<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>';
   var EXP_LINKS=[
-    '<a role="link" tabindex="0" href="https://www.themeridyan.com/connect-retreats" data-e="forest" data-cap="GATHER. GROW. TOGETHER." target="_top"><span class="morpho-mega-number">01</span><span>Retreats<small>Adventure &amp; Exploration</small></span>'+ARROW+'</a>',
-    '<a href="https://www.themeridyan.com/contribute" data-e="coast" data-cap="Connect, contribute, create." target="_top"><span class="morpho-mega-number">02</span><span>Contribute<small>Volunteer Opportunities</small></span>'+ARROW+'</a>',
-    '<a role="link" tabindex="0" href="https://www.themeridyan.com/create" data-e="ember" data-cap="CREATE WITH YOUR COMMUNITY" target="_top"><span class="morpho-mega-number">03</span><span>Create<small>Workshops &amp; Classes</small></span>'+ARROW+'</a>',
-    '<a href="https://www.themeridyan.com/events-1" data-cap="Coming soon." target="_top"><span class="morpho-mega-number">04</span><span>All Upcoming Events</span>'+ARROW+'</a>'
+    '<a role="link" tabindex="0" href="https://www.themeridyan.com/connect-retreats" target="_top"><span class="morpho-mega-number">01</span><span>Retreats<small>Adventure &amp; Exploration</small></span>'+ARROW+'</a>',
+    '<a href="https://www.themeridyan.com/contribute" target="_top"><span class="morpho-mega-number">02</span><span>Contribute<small>Volunteer Opportunities</small></span>'+ARROW+'</a>',
+    '<a role="link" tabindex="0" href="https://www.themeridyan.com/create" target="_top"><span class="morpho-mega-number">03</span><span>Create<small>Workshops &amp; Classes</small></span>'+ARROW+'</a>',
+    '<a href="https://www.themeridyan.com/events-1" target="_top"><span class="morpho-mega-number">04</span><span>All Upcoming Events</span>'+ARROW+'</a>'
   ].join('');
   var PLAY='<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5v14l11-7z"></path></svg>';
   var PAUSE='<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>';
@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded',function(){
     }
     mega.hidden=false;
     mega.removeAttribute('hidden');
-    setVideo(menu==='experiences'?'forest':'wildamore');
+    setVideo(menu==='experiences'?'coast':'wildamore');
   }
   function close(){mega.setAttribute('hidden','');mega.hidden=true;if(video&&video.pause)video.pause();}
   var hideTimer=null;
