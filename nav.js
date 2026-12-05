@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded',function(){
     var dskNav = window.innerWidth>700 || (__dskUA && ((window.screen&&window.screen.width>1000)||(window.matchMedia&&window.matchMedia('(pointer:fine)').matches)));
     if(dskNav){
       document.querySelectorAll('.nav-drop[data-menu]').forEach(function(d){
-        d.addEventListener('mouseenter',function(){window.parent.postMessage({meridyanMega:true},'*');});
+        d.addEventListener('mouseenter',function(){window.parent.postMessage({meridyanMega:true,menu:d.getAttribute('data-menu')},'*');});
         d.addEventListener('mouseleave',function(){window.parent.postMessage({meridyanMega:false},'*');});
       });
     }
