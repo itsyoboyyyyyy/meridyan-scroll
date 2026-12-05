@@ -34,29 +34,53 @@ document.addEventListener('DOMContentLoaded',function(){
   var TAGLINES={"wildamore": "Where Curiosity Grows Wild", "siren": "Where the Waves Take You", "ember": "What Remains Can Rise", "horizon": "Where Perspective Meets Possibility", "summit": "Great Heights Begin Within", "mirage": "Not All Who Wander Are Lost", "halcyon": "The Beauty of Simply Being", "astoria": "Question Everything. Imagine Anything."};
   var MENUS={
     elements:{eyebrow:'THE EIGHT ELEMENTS',desc:'Eight elements. One world — explore each one and find where you belong.'},
+    experiences:{eyebrow:'EXPERIENCES',desc:'Connect, contribute, create.'},
     workshops:{eyebrow:'CREATE WITH YOUR COMMUNITY',desc:'Our workshops are about more than making a crystal tree — a chance to slow down, try something new, laugh a little, connect with the people around you, and leave with something you created entirely by hand.'},
     retreats:{eyebrow:'GATHER. GROW. TOGETHER.',desc:'Immersive retreats for every element — time away to reconnect, create, and return renewed.'}
   };
+  var ARROW='<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>';
+  var EXP_LINKS=[
+    '<a role="link" tabindex="0" href="https://www.themeridyan.com/connect-retreats" data-e="forest" data-cap="GATHER. GROW. TOGETHER." target="_top"><span class="morpho-mega-number">01</span><span>Retreats<small>Adventure &amp; Exploration</small></span>'+ARROW+'</a>',
+    '<a href="https://www.themeridyan.com/contribute" data-e="coast" data-cap="Connect, contribute, create." target="_top"><span class="morpho-mega-number">02</span><span>Contribute<small>Volunteer Opportunities</small></span>'+ARROW+'</a>',
+    '<a role="link" tabindex="0" href="https://www.themeridyan.com/create" data-e="ember" data-cap="CREATE WITH YOUR COMMUNITY" target="_top"><span class="morpho-mega-number">03</span><span>Create<small>Workshops &amp; Classes</small></span>'+ARROW+'</a>',
+    '<a href="https://www.themeridyan.com/events-1" data-cap="Coming soon." target="_top"><span class="morpho-mega-number">04</span><span>All Upcoming Events</span>'+ARROW+'</a>'
+  ].join('');
   var PLAY='<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5v14l11-7z"></path></svg>';
   var PAUSE='<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>';
   var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var userPaused=false;
 
-  function setVideo(key){
-    if(!key||!video)return;
+  function setVideo(key,cap){
+    if(!video)return;
+    if(caption){if(cap)caption.textContent=cap;else if(key&&TAGLINES[key])caption.textContent=TAGLINES[key];}
+    if(!key)return;
     var isImg=video.tagName==='IMG';
     var src=(isImg?'assets/blue-zone/':'assets/user/')+key+(isImg?'.jpg':'.mp4');
     if(video.getAttribute('src')!==src){video.setAttribute('src',src);if(video.load)try{video.load()}catch(e){}}
-    if(caption&&TAGLINES[key])caption.textContent=TAGLINES[key];
     if(!isImg&&!reduced&&!userPaused)video.play().catch(function(){});
   }
+  var linksNav=mega.querySelector('.morpho-mega-links nav');
+  var elLinksHTML=linksNav?linksNav.innerHTML:'';
+  function bindLinks(){
+    if(!linksNav)return;
+    linksNav.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('mouseenter',function(){setVideo(a.dataset.e,a.dataset.cap);});
+      a.addEventListener('focus',function(){setVideo(a.dataset.e,a.dataset.cap);});
+    });
+  }
+  bindLinks();
   function open(menu){
     var m=MENUS[menu]||MENUS.workshops;
     if(eyebrow)eyebrow.textContent=m.eyebrow;
     if(desc)desc.textContent=m.desc;
+    if(linksNav){
+      linksNav.innerHTML=(menu==='experiences')?EXP_LINKS:elLinksHTML;
+      linksNav.setAttribute('aria-label',menu==='experiences'?'Experiences':'Elements');
+      bindLinks();
+    }
     mega.hidden=false;
     mega.removeAttribute('hidden');
-    setVideo('wildamore');
+    setVideo(menu==='experiences'?'forest':'wildamore');
   }
   function close(){mega.setAttribute('hidden','');mega.hidden=true;if(video&&video.pause)video.pause();}
   var hideTimer=null;
@@ -70,11 +94,6 @@ document.addEventListener('DOMContentLoaded',function(){
   mega.addEventListener('mouseenter',cancelClose);
   mega.addEventListener('mouseleave',scheduleClose);
   if(header)header.addEventListener('mouseleave',scheduleClose);
-
-  mega.querySelectorAll('.morpho-mega-links a[data-e]').forEach(function(a){
-    a.addEventListener('mouseenter',function(){setVideo(a.dataset.e);});
-    a.addEventListener('focus',function(){setVideo(a.dataset.e);});
-  });
 
   if(toggle&&video&&video.pause){
     toggle.addEventListener('click',function(){
@@ -261,11 +280,40 @@ document.addEventListener('DOMContentLoaded',function(){
     list.appendChild(lg);
   }
   var els=[['wildamore','Wildamore'],['siren','Siren'],['ember','Ember'],['horizon','Horizon'],['summit','Summit'],['mirage','Mirage'],['halcyon','Halcyon'],['astoria','Astoria']];
-  nav.querySelectorAll('a').forEach(function(a){
+  nav.querySelectorAll('a, .nav-drop>button').forEach(function(a){
+    if(a.tagName==='BUTTON'){
+      var lb=document.createElement('div');
+      lb.className='mmm-label';
+      lb.textContent=(a.textContent||'').replace(/\s+/g,' ').trim();
+      list.appendChild(lb);
+      return;
+    }
     var c=a.cloneNode(true);
     c.classList.add('mmm-link');
     c.removeAttribute('id');
     var dest=a.getAttribute('data-nav')||a.getAttribute('href')||'';
+    if(a.closest&&a.closest('.nav-drop[data-menu="experiences"]')){
+      var erow=document.createElement('div');erow.className='mmm-elrow';
+      c.removeAttribute('data-nav');c.removeAttribute('href');
+      c.setAttribute('role','button');c.setAttribute('aria-expanded','false');c.setAttribute('aria-controls','mmm-exp-sub');
+      erow.appendChild(c);
+      var ecaret=document.createElement('button');
+      ecaret.type='button';ecaret.className='mmm-caret';ecaret.setAttribute('aria-hidden','true');ecaret.tabIndex=-1;
+      ecaret.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+      erow.appendChild(ecaret);list.appendChild(erow);
+      var esub=document.createElement('div');esub.className='mmm-sub mmm-collapsed';esub.id='mmm-exp-sub';
+      [['https://www.themeridyan.com/connect-retreats','Retreats'],['https://www.themeridyan.com/contribute','Contribute'],['https://www.themeridyan.com/create','Create'],['https://www.themeridyan.com/events-1','All Upcoming Events']].forEach(function(e){
+        var s=document.createElement('a');s.className='mmm-link mmm-el';
+        if(e[0].indexOf('http')===0){s.href=e[0];s.target='_top';}else{s.setAttribute('data-nav',e[0]);}
+        s.textContent=e[1];esub.appendChild(s);
+      });
+      list.appendChild(esub);
+      function toggleExp(){var open=esub.classList.toggle('mmm-collapsed')===false;ecaret.classList.toggle('open',open);c.setAttribute('aria-expanded',open?'true':'false');}
+      c.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();toggleExp();});
+      c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleExp();}});
+      ecaret.addEventListener('click',function(e){e.stopPropagation();toggleExp();});
+      return;
+    }
     if(dest.indexOf('elements.html')>-1){
       var row=document.createElement('div');
       row.className='mmm-elrow';

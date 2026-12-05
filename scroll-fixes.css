@@ -831,3 +831,13 @@ a[data-nav]{cursor:pointer}
 
 /* Mega-menu caption: keep taglines at two lines (Ember's fit on one) */
 .morpho-mega-film figcaption em{max-width:248px}
+
+/* Experiences dropdown — titled menu items + mobile section label */
+.nav-drop-panel{min-width:250px}
+.nav-drop-panel a small{display:block;margin-top:3px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8fb0c4}
+.nav-drop-panel a:hover small{color:#c4dcee}
+.mmm-label{padding:18px 4px 4px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7e97a9}
+
+/* Mega-menu link subtitles (Experiences items) */
+.morpho-mega-links a small{display:block;margin-top:3px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8fb0c4}
+.morpho-mega-links a:hover small{color:#d0edff}
