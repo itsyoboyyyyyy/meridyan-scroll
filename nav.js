@@ -106,6 +106,7 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 
 (function(){
+  if(/\/(footer|mega|nav)\.html/.test(location.pathname))return;
   var bar=document.createElement('div');
   bar.className='meridyan-announce';
   bar.innerHTML='<span>We’re moving to Oregon — follow the journey.</span><button type="button" aria-label="Dismiss announcement">×</button>';
