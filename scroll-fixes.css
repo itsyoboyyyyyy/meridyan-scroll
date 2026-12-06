@@ -254,7 +254,8 @@ html { scroll-behavior: smooth; }
 .flow-footer.morpho-footer { padding: 48px 6% 72px; }
 .footer-story { padding: 36px 0 44px; align-items: center; }
 .footer-signature { font-size: clamp(46px, 5.4vw, 84px); }
-@media (min-width:641px){.footer-signature{margin-left:-28px}}
+.footer-signature{margin-left:-28px}
+@media (max-width:640px){.footer-signature{margin-left:-16px}}
 .footer-invitation p { margin-bottom: 22px; max-width: 430px; }
 .footer-shop { padding: 12px 0; font-size: 17px; }
 .footer-connect { padding: 34px 0 28px; }
