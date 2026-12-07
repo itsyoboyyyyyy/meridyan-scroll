@@ -18,7 +18,7 @@
   var __mm=document.createElement('style');
   __mm.textContent='@media(max-width:850px){'+
     'body.md-wixmob{padding-top:74px!important}'+
-    'body.md-wixmob #meridyan-sticky-nav{height:74px!important}'+
+    'body.md-wixmob #meridyan-sticky-nav{height:74px!important;background:transparent!important}'+
     'body.md-wixmob #meridyan-mobile-menu{top:74px!important}'+
     'body.md-wixmob #meridyan-mega-frame{top:74px!important}'+
     'body.md-wixmob #SITE_HEADER{display:none!important}'+
