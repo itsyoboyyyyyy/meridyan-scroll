@@ -305,7 +305,7 @@ document.addEventListener('DOMContentLoaded',function(){
       var esub=document.createElement('div');esub.className='mmm-sub mmm-collapsed';esub.id='mmm-exp-sub';
       var eall=document.createElement('a');eall.className='mmm-link mmm-el mmm-all';
       eall.href='https://www.themeridyan.com/experiences';eall.target='_top';
-      eall.textContent='Experiences';
+      eall.textContent='All Experiences';
       esub.appendChild(eall);
       [['https://www.themeridyan.com/connect-retreats','Retreats'],['https://www.themeridyan.com/contribute','Contribute'],['https://www.themeridyan.com/create','Create'],['https://www.themeridyan.com/upcoming-events','All Upcoming Events']].forEach(function(e){
         var s=document.createElement('a');s.className='mmm-link mmm-el';
