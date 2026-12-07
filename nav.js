@@ -367,20 +367,6 @@ document.addEventListener('DOMContentLoaded',function(){
     list.appendChild(c);
   });
 
-  // Mobile-only: add account + cart links at the bottom of the menu
-  var actions=document.querySelector('.morpho-header-actions');
-  if(actions){
-    var tail=document.createElement('div');
-    tail.className='mmm-tail';
-    actions.querySelectorAll('a').forEach(function(a){
-      var c=a.cloneNode(true);
-      c.classList.add('mmm-link','mmm-tail-link');
-      c.removeAttribute('id');
-      if(!c.textContent.trim())c.textContent='Cart';
-      tail.appendChild(c);
-    });
-    list.appendChild(tail);
-  }
   panel.appendChild(list);
   document.body.appendChild(panel);
   function setOpen(open){
