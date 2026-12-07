@@ -136,13 +136,13 @@
     var d=document.createElement('div');
     d.id='meridyan-sticky-nav';
     d.style.cssText='position:fixed;top:0;left:0;right:0;height:120px;z-index:9999;background:#101820';
-    d.innerHTML='<iframe src="https://itsyoboyyyyyy.github.io/meridyan-scroll/nav.html?v=13" style="width:100%;height:100%;border:0;background:transparent" allow="autoplay"></iframe>';
+    d.innerHTML='<iframe src="https://itsyoboyyyyyy.github.io/meridyan-scroll/nav.html?v=46" style="width:100%;height:100%;border:0;background:transparent" allow="autoplay"></iframe>';
     document.body.appendChild(d);
 
     var megaFrame=document.createElement('iframe');
     megaFrame.id='meridyan-mega-frame';
     megaFrame.style.cssText='display:none;position:fixed;top:120px;left:50%;transform:translateX(-50%);width:min(1040px,calc(100vw - 64px));height:600px;border:0;background:transparent;z-index:99999';
-    megaFrame.src='https://itsyoboyyyyyy.github.io/meridyan-scroll/mega.html?v=10';
+    megaFrame.src='https://itsyoboyyyyyy.github.io/meridyan-scroll/mega.html?v=11';
     megaFrame.setAttribute('allow','autoplay');
     document.body.appendChild(megaFrame);
     var megaHover=false,megaTimer=null,lastMegaMenu='elements';
