@@ -152,42 +152,50 @@
     window.addEventListener('scroll',function(){megaFrame.style.display='none';megaHover=false;},{passive:true});
 
     var PAGES='https://itsyoboyyyyyy.github.io/meridyan-scroll/';
-    var LINKS=[
-      ['Home',PAGES+'index.html'],
-      ['Experiences','#',0],
-      ['Connect','https://www.themeridyan.com/connect-retreats',1],
-      ['Contribute','https://www.themeridyan.com/contribute',1],
-      ['Create','https://www.themeridyan.com/create',1],
-      ['All Upcoming Events','https://www.themeridyan.com/upcoming-events',1],
-      ['Shop','https://www.themeridyan.com/shop'],
-      ['The Eight Elements',PAGES+'elements.html'],
-      ['Wildamore',PAGES+'element.html?e=wildamore',1],
-      ['Siren',PAGES+'element.html?e=siren',1],
-      ['Ember',PAGES+'element.html?e=ember',1],
-      ['Horizon',PAGES+'element.html?e=horizon',1],
-      ['Summit',PAGES+'element.html?e=summit',1],
-      ['Mirage',PAGES+'element.html?e=mirage',1],
-      ['Halcyon',PAGES+'element.html?e=halcyon',1],
-      ['Astoria',PAGES+'element.html?e=astoria',1],
-      ['Our Story',PAGES+'our-story.html'],
-      ['Contact',PAGES+'connect.html'],
-      ['My Account','https://www.themeridyan.com/account/my-account'],
-      ['Cart','https://www.themeridyan.com/cart-page']
+    var ELS=[['Wildamore','wildamore'],['Siren','siren'],['Ember','ember'],['Horizon','horizon'],['Summit','summit'],['Mirage','mirage'],['Halcyon','halcyon'],['Astoria','astoria']];
+    var MENU=[
+      {t:'Home',h:PAGES+'index.html'},
+      {t:'Experiences',sub:[
+        ['All Experiences','https://www.themeridyan.com/experiences'],
+        ['Retreats','https://www.themeridyan.com/connect-retreats'],
+        ['Contribute','https://www.themeridyan.com/contribute'],
+        ['Create','https://www.themeridyan.com/create'],
+        ['All Upcoming Events','https://www.themeridyan.com/upcoming-events']
+      ]},
+      {t:'The Eight Elements',sub:[['All Elements',PAGES+'elements.html']].concat(ELS.map(function(e){return [e[0],PAGES+'element.html?e='+e[1]];}))},
+      {t:'Shop',h:'https://www.themeridyan.com/shop'},
+      {t:'Our Story',h:PAGES+'our-story.html'},
+      {t:'Contact',h:PAGES+'connect.html'},
+      {t:'My Account',h:'https://www.themeridyan.com/account/my-account'},
+      {t:'Cart',h:'https://www.themeridyan.com/cart-page'}
     ];
+    function mlink(u,t,sub){
+      return '<a href="'+u+'" target="_top" style="display:flex;align-items:center;min-height:50px;color:#f8fbff;text-decoration:none;font:400 '+(sub?15:20)+'px/1.2 Gotham,Arial,sans-serif;padding:8px 4px '+(sub?'0 4px 8px 30px':'')+';border-bottom:1px solid #d0edff1f">'+t+'</a>';
+    }
     var menu=document.createElement('div');
     menu.id='meridyan-mobile-menu';
     menu.style.cssText='display:none;position:fixed;top:120px;left:0;right:0;bottom:0;z-index:9998;background:#0d1720f7;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow-y:auto;padding:12px 24px 48px;font-family:Gotham,Arial,sans-serif';
     var html='<div style="text-align:center;padding:6px 0 12px"><span style="font:400 20px Georgia,\'Times New Roman\',serif;letter-spacing:.2em;text-transform:uppercase;color:#fff">THE MERIDYAN</span></div>';
-    LINKS.forEach(function(l){
-      if(l[0]==='Experiences'){
-        html+='<div style="padding:18px 4px 8px;font:400 11px Gotham,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#d0edff">'+l[0]+'</div>';
-        return;
+    MENU.forEach(function(m,i){
+      if(m.sub){
+        html+='<div class="mdm-grp" data-i="'+i+'" style="display:flex;align-items:center;justify-content:space-between;min-height:50px;color:#d0edff;font:400 11px Gotham,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:18px 4px 8px;cursor:pointer"><span>'+m.t+'</span><span class="mdm-caret" style="transition:transform .2s;font-size:14px;display:inline-block">▾</span></div>';
+        html+='<div class="mdm-sub" data-i="'+i+'" style="display:none">'+m.sub.map(function(s){return mlink(s[1],s[0],true);}).join('')+'</div>';
+      }else{
+        html+=mlink(m.h,m.t,false);
       }
-      var fs=l[2]?16:20;
-      html+='<a href="'+l[1]+'" target="_top" style="display:flex;align-items:center;min-height:50px;color:#f8fbff;text-decoration:none;font:400 '+fs+'px/1.2 Gotham,Arial,sans-serif;padding:8px 4px;border-bottom:1px solid #d0edff1f">'+l[0]+'</a>';
     });
     menu.innerHTML=html;
     document.body.appendChild(menu);
+    menu.addEventListener('click',function(e){
+      var g=e.target.closest('.mdm-grp');
+      if(g){
+        var sub=menu.querySelector('.mdm-sub[data-i="'+g.getAttribute('data-i')+'"]');
+        var caret=g.querySelector('.mdm-caret');
+        var open=sub.style.display==='block';
+        sub.style.display=open?'none':'block';
+        caret.style.transform=open?'':'rotate(180deg)';
+      }
+    });
     var navFrame=d.querySelector('iframe');
     var menuHover=false,closeTimer=null;
     function showMenu(){clearTimeout(closeTimer);menu.style.display='block';document.documentElement.style.overflow='hidden';megaFrame.style.display='none';}
