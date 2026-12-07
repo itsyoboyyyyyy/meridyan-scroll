@@ -31,10 +31,10 @@ document.addEventListener('DOMContentLoaded',function(){
   var desc=document.getElementById('mega-desc');
   var toggle=document.getElementById('mega-video-toggle');
   var header=document.querySelector('.morpho-header');
-  var TAGLINES={"wildamore": "Where Curiosity Grows Wild", "siren": "Where the Waves Take You", "ember": "What Remains Can Rise", "horizon": "Where Perspective Meets Possibility", "summit": "Great Heights Begin Within", "mirage": "Not All Who Wander Are Lost", "halcyon": "The Beauty of Simply Being", "astoria": "Question Everything. Imagine Anything."};
+  var TAGLINES={"wildamore": "Where Curiosity Grows Wild", "siren": "Where the Waves Take You", "ember": "What Remains Can Rise", "horizon": "Where Perspective Meets Possibility", "summit": "Great Heights Begin Within", "mirage": "Not All Who Wander Are Lost", "halcyon": "The Beauty of Simply Being", "astoria": "Question Everything. Imagine Anything.", "forest": "GATHER. GROW. TOGETHER.", "coast": "Connect. Contribute. Create."};
   var MENUS={
     elements:{eyebrow:'THE EIGHT ELEMENTS',desc:'Eight elements. One world — explore each one and find where you belong.'},
-    experiences:{eyebrow:'EXPERIENCES',desc:'Connect, contribute, create.'},
+    experiences:{eyebrow:'EXPERIENCES',desc:'Connect. Contribute. Create.'},
     workshops:{eyebrow:'CREATE WITH YOUR COMMUNITY',desc:'Our workshops are about more than making a crystal tree — a chance to slow down, try something new, laugh a little, connect with the people around you, and leave with something you created entirely by hand.'},
     retreats:{eyebrow:'GATHER. GROW. TOGETHER.',desc:'Immersive retreats for every element — time away to reconnect, create, and return renewed.'}
   };
@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded',function(){
     }
     mega.hidden=false;
     mega.removeAttribute('hidden');
-    setVideo(menu==='experiences'?'forest':'wildamore');
+    setVideo(menu==='experiences'?'coast':'wildamore');
   }
   function close(){mega.setAttribute('hidden','');mega.hidden=true;if(video&&video.pause)video.pause();}
   var hideTimer=null;
