@@ -44,5 +44,11 @@
 
 
 <script src="scroll-engine.js?v=13" defer></script>
-<script src="nav.js?v=45"></script></body>
+<script src="nav.js?v=45"></script>
+<script>
+function __mh(){if(window.parent&&window.parent!==window)window.parent.postMessage({meridyanHomeHeight:Math.ceil(document.documentElement.scrollHeight)},'*');}
+window.addEventListener('load',__mh);window.addEventListener('resize',__mh);
+setTimeout(__mh,1500);setTimeout(__mh,4000);setTimeout(__mh,8000);
+if(window.ResizeObserver&&document.documentElement)new ResizeObserver(__mh).observe(document.documentElement);
+</script></body>
 </html>
