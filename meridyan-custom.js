@@ -137,7 +137,7 @@
     var megaFrame=document.createElement('iframe');
     megaFrame.id='meridyan-mega-frame';
     megaFrame.style.cssText='display:none;position:fixed;top:120px;left:50%;transform:translateX(-50%);width:min(1040px,calc(100vw - 64px));height:600px;border:0;background:transparent;z-index:99999';
-    megaFrame.src='https://itsyoboyyyyyy.github.io/meridyan-scroll/mega.html?v=11';
+    megaFrame.src='https://itsyoboyyyyyy.github.io/meridyan-scroll/mega.html?v=12';
     megaFrame.setAttribute('allow','autoplay');
     document.body.appendChild(megaFrame);
     var megaHover=false,megaTimer=null,lastMegaMenu='elements';
