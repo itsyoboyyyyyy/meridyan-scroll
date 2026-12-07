@@ -67,6 +67,8 @@ html { scroll-behavior: smooth; }
 
 /* Nicoya stories: 8 beats instead of 3 — keep ~100svh of scroll per beat */
 .flow-page > .bluezone-life { height: 900svh; }
+/* Mobile: ~75svh per beat — same stories, less dead scroll between them */
+@media (max-width: 700px) { .flow-page > .bluezone-life { height: 600svh; } }
 
 /* Hero trimmed to intro + "A small click" — shorter scroll, same handoff */
 .flow-journey { height: 200vh; }
