@@ -108,19 +108,14 @@
       return;
     }
 
-    function homeFrame(){
-      return document.querySelector('iframe[src*="itsyoboyyyyyy.github.io/meridyan-scroll/"]');
-    }
     function fixHomeFrame(){
-      var f=homeFrame();
-      if(f){f.style.width='100%';if(!f.style.height)f.style.height='100vh';}
-    }
-    window.addEventListener('message',function(e){
-      if(e.data&&e.data.meridyanHomeHeight){
-        var f=homeFrame();
-        if(f)f.style.height=e.data.meridyanHomeHeight+'px';
+      var f=document.querySelector('iframe[src*="itsyoboyyyyyy.github.io/meridyan-scroll/"]');
+      if(f){
+        f.style.height='100vh';f.style.width='100%';
+        f.removeAttribute('scrolling');
+        f.style.overflow='auto';
       }
-    });
+    }
     fixHomeFrame();
     window.addEventListener('load',fixHomeFrame);
     window.addEventListener('resize',fixHomeFrame);
