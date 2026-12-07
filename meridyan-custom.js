@@ -36,7 +36,10 @@
   }
 
   var smallCanvas=window.innerWidth<500&&(window.screen.width||0)>700;
-  var needVp=(isPhone||smallCanvas)&&!wixMobVp;
+  // Homepage always needs the real device viewport on mobile — its Wix
+  // 320px canvas scales everything ~1.2x (enlarged text, clipped copy).
+  // Other wixMobileViewport pages keep Wix's canvas as before.
+  var needVp=(isPhone||smallCanvas)&&(isHome||!wixMobVp);
   if(needVp){
     var VP='width=device-width,initial-scale=1,viewport-fit=cover';
     var vhide=document.createElement('style');
@@ -49,7 +52,7 @@
     function forceVp(){
       var vps=document.querySelectorAll('meta[name="viewport"]');
       for(var i=0;i<vps.length;i++){
-        if(vps[i].id==='wixMobileViewport')continue;
+        if(!isHome&&vps[i].id==='wixMobileViewport')continue;
         var c=vps[i].getAttribute('content')||'';
         if(c.indexOf('device-width')===-1||c.indexOf('viewport-fit')===-1)vps[i].setAttribute('content',VP);
       }
