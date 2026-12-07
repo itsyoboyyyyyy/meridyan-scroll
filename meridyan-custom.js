@@ -232,4 +232,18 @@
       });
     }
   });
+
+  // When this page is embedded in an iframe (e.g. element.html?e=*),
+  // break links out to the top window so the full page loads.
+  if(window!==window.top){
+    document.addEventListener('click',function(e){
+      var a=e.target.closest?e.target.closest('a[href]'):null;
+      if(!a)return;
+      var h=a.getAttribute('href')||'';
+      if(!h||h.charAt(0)==='#'||/^(javascript|mailto|tel):/i.test(h))return;
+      if(a.target==='_blank'||a.target==='_top')return;
+      e.preventDefault();e.stopPropagation();
+      window.top.location.href=a.href;
+    },true);
+  }
 })();
