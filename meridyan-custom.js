@@ -136,7 +136,7 @@
     var d=document.createElement('div');
     d.id='meridyan-sticky-nav';
     d.style.cssText='position:fixed;top:0;left:0;right:0;height:120px;z-index:9999;background:#101820';
-    d.innerHTML='<iframe src="https://itsyoboyyyyyy.github.io/meridyan-scroll/nav.html?v=47" style="width:100%;height:100%;border:0;background:transparent" allow="autoplay"></iframe>';
+    d.innerHTML='<iframe src="https://itsyoboyyyyyy.github.io/meridyan-scroll/nav.html?v=48" style="width:100%;height:100%;border:0;background:transparent" allow="autoplay"></iframe>';
     document.body.appendChild(d);
 
     var megaFrame=document.createElement('iframe');
@@ -195,6 +195,7 @@
       elink(PAGES+'index.html','Home')+
       erow('Experiences','mmm-exp-sub',expSub)+
       elink('https://www.themeridyan.com/shop','Shop')+
+      elink('https://www.themeridyan.com/create','Our Private Services')+
       erow('The Eight Elements','mmm-elements-sub',elsSub)+
       elink(PAGES+'our-story.html','Our Story')+
       elink('https://www.themeridyan.com/connect','Contact')+
