@@ -60,7 +60,8 @@
   if(!f)return;
   window.addEventListener('message',function(e){
     if(e.source===f.contentWindow&&e.data&&typeof e.data.meridyanResize==='number'){
-      f.style.height=(e.data.meridyanResize+10)+'px';
+      var hh=Math.max(800,Math.min(2400,e.data.meridyanResize+10));
+      f.style.height=hh+'px';
     }
   });
 })();

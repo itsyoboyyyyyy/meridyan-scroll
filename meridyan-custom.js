@@ -249,8 +249,9 @@
     },true);
   }
 
-  // "We've Moved!" popup — all Wix pages except home (iframe has its own) and checkout
-  if(!isHome&&!isCheckout){
+  // "We've Moved!" popup — all Wix pages except home (iframe has its own),
+  // checkout, and embedded pages (host page's popup covers those)
+  if(!isHome&&!isCheckout&&!embedded){
     var __mvp=document.createElement('div');
     __mvp.id='mvp-ov';
     __mvp.style.cssText='display:none;position:fixed;inset:0;background:rgba(6,10,14,.72);align-items:center;justify-content:center;padding:20px;z-index:2147483000;backdrop-filter:blur(3px)';
