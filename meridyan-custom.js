@@ -9,6 +9,12 @@
   var isHome=path==='/'||path===''||path.indexOf('home')!==-1;
   var isCheckout=path.indexOf('checkout')!==-1;
   var embedded=window.parent&&window.parent!==window;
+
+  if(embedded){
+    var __ec=document.createElement('style');
+    __ec.textContent='#SITE_HEADER,#SITE_FOOTER{display:none!important}body.md-wixmob{padding-top:0!important}';
+    (document.head||document.documentElement).appendChild(__ec);
+  }
   var mobileUA=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
   var isPhone=mobileUA||window.innerWidth<850;
 
