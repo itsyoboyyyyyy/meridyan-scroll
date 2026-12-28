@@ -58,7 +58,7 @@
   if(!f)return;
   window.addEventListener('message',function(e){
     if(e.source===f.contentWindow&&e.data&&typeof e.data.meridyanResize==='number'){
-      var hh=Math.max(800,Math.min(3000,e.data.meridyanResize+40));
+      var hh=Math.max(800,Math.min(3000,Math.round(e.data.meridyanResize)));
       f.style.height=hh+'px';
     }
   });
