@@ -71,11 +71,13 @@
   }
 
   function measure(){
+    var h=0;
     var pc=document.getElementById('PAGES_CONTAINER');
-    if(pc)return pc.offsetHeight;
+    if(pc)h=Math.max(h,pc.offsetHeight);
     var sc=document.getElementById('SITE_CONTAINER');
-    if(sc)return sc.offsetHeight;
-    return document.body?document.body.scrollHeight:0;
+    if(sc)h=Math.max(h,sc.offsetHeight);
+    if(document.body)h=Math.max(h,document.body.scrollHeight);
+    return h||document.documentElement.scrollHeight;
   }
   function sendResize(){
     if(embedded)window.parent.postMessage({meridyanResize:measure()},'*');
