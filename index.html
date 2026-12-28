@@ -62,11 +62,6 @@
 </style>
 <script>
 (function(){
-  var isMob=window.innerWidth<850||/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-  var embedded=window!==window.top;
-  // Skip only when embedded on desktop — the Wix popup covers that case.
-  // Mobile homepage runs inside #meridyan-fullframe where all Wix UI is hidden.
-  if(embedded&&!isMob)return;
   var ov=document.getElementById('mvp-ov');if(!ov)return;
   setTimeout(function(){ov.style.display='flex';document.body.style.overflow='hidden'},700);
   function close(){ov.style.display='none';document.body.style.overflow='';}
