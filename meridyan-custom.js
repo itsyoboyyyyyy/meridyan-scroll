@@ -77,9 +77,9 @@
   }
 
   function measure(){
-    var h=0;
     var pc=document.getElementById('PAGES_CONTAINER');
-    if(pc)h=Math.max(h,pc.offsetHeight);
+    if(pc&&pc.offsetHeight>0)return pc.offsetHeight;
+    var h=0;
     var sc=document.getElementById('SITE_CONTAINER');
     if(sc)h=Math.max(h,sc.offsetHeight);
     if(document.body)h=Math.max(h,document.body.scrollHeight);
